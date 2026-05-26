@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Index
+{% endblock %}
+
+{% block main %}
+<form method="POST" action="{{ url_for('main.index') }}" class="search-form">
+    {{ form.hidden_tag() }}
+
+    <div class="search-field">
+        <input type="search" name="q" placeholder="Search stocks by ticker"
+               hx-get="/search_ticker"
+               hx-trigger="keyup"
+               hx-target="#search-results">
+    </div>
+
+    <button type="submit" class="search-button">
+        Search
+    </button>
+</form>
+{% endblock %}

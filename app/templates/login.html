@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Login
+{% endblock %}
+
+{% block main %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-badge">Stocks Platform</div>
+            <h1>Welcome back</h1>
+        </div>
+
+        <form method="POST" action="{{ url_for('main.login') }}" class="auth-form">
+            {{ form.hidden_tag() }}
+
+            <div class="field">
+                {{ form.username.label(class="field-label") }}
+                {{ form.username(class="field-input", placeholder="Enter your username") }}
+                {% for error in form.username.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="field">
+                {{ form.password.label(class="field-label") }}
+                {{ form.password(class="field-input", placeholder="Enter your password") }}
+                {% for error in form.password.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="field-inline">
+                <label class="checkbox-wrap">
+                    {{ form.remember_me(class="checkbox-input") }}
+                    <span>Remember me</span>
+                </label>
+            </div>
+
+            <button type="submit" class="auth-button">
+                {{ form.submit.label.text }}
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

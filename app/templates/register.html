@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Register
+{% endblock %}
+
+{% block main %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-badge">
+                Stocks Platform
+            </div>
+            <h1>Sign Up</h1>
+        </div>
+
+        <form action="{{url_for('main.register')}}" method="post" class="auth-form">
+            {{ form.hidden_tag() }}
+
+            <div class="field">
+                {{ form.email.label(class="field-label") }}
+                {{ form.email(class="field-input", placeholder="Enter your Email", autocomplete="new-email") }}
+                {% for error in form.email.errors %}
+                <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="field">
+                {{ form.username.label(class="field-label") }}
+                {{ form.username(class="field-input", placeholder="Enter your username") }}
+                {% for error in form.username.errors %}
+                <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="field">
+                {{ form.hash.label(class="field-label") }}
+                {{ form.hash(class="field-input", placeholder="Enter your password", autocomplete="off") }}
+                {% for error in form.hash.errors %}
+                <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="field">
+                {{ form.confirmation.label(class="field-label") }}
+                {{ form.confirmation(class="field-input", placeholder="Confirm your password")}}
+                {% for error in form.confirmation.errors %}
+                <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="auth-button">
+                {{ form.submit.label.text }}
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
