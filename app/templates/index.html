@@ -1,22 +1,25 @@
 {% extends "layout.html" %}
 
 {% block title %}
-    Index
+Index
 {% endblock %}
 
 {% block main %}
-<form method="POST" action="{{ url_for('main.index') }}" class="search-form">
-    {{ form.hidden_tag() }}
-
-    <div class="search-field">
-        <input type="search" name="q" placeholder="Search stocks by ticker"
-               hx-get="/search_ticker"
-               hx-trigger="keyup"
-               hx-target="#search-results">
+<div class="col d-flex flex-column align=items-center">
+    <div class="search-container">
+        <div class="form-wrapper">
+            <form class="search-form">
+                <div class="field">
+                    <input id="search-input" type="search" name="q" placeholder="Search stocks by ticker" class="field-input"
+                        autocomplete="off" hx-get="/search_tickers" hx-trigger="keyup" hx-target="#search-results">
+                </div>
+                <button type="submit" class="search-button">Search</button>
+            </form>
+        </div>
+        <div class="search-results-wrapper">
+            <ul id="search-results" style="list-style: none; padding-left: 0"></ul>
+        </div>
     </div>
-
-    <button type="submit" class="search-button">
-        Search
-    </button>
-</form>
+    <div id="stock-data-container" style="margin-top: 30px; text-align: center">hihihi</div>
+</div>
 {% endblock %}

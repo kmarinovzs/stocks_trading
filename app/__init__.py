@@ -23,6 +23,9 @@ def create_app():
     
     from app.auth import routes
     from app.operations import routes
+    from .commands import seed_tickers_command
+
+    app.cli.add_command(seed_tickers_command)
     
     print("BLUEPRINT:", main_bp)
     print("TYPE:", type(main_bp))

@@ -305,3 +305,49 @@ main {
     margin: 0;
     color: #6b7280;
 }
+
+/* 1. Centering the whole component on the page */
+.search-container {
+    position: relative;
+    width: 100%;
+    max-width: 500px; /* Adjust this to your preferred search bar width */
+    margin: 0 auto;   /* This perfectly centers it horizontally */
+}
+
+/* Ensure the form elements line up nicely inside */
+.search-form {
+    display: flex;
+    gap: 10px;
+}
+
+.field {
+    flex-grow: 1;
+}
+
+.field-input {
+    width: 100%;
+}
+
+/* 2. The Dropdown Results Positioning */
+.search-results-wrapper {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    z-index: 10;
+    margin-top: 5px; /* Tiny gap below the search bar */
+    
+    /* Visual styles */
+    background-color: white;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* 3. THE MAGIC TRICK: Hide the container if the UL is empty */
+.search-results-wrapper:has(#search-results:empty) {
+    display: none;
+}
+

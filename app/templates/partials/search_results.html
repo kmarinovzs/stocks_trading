@@ -1,0 +1,13 @@
+{% if results %}
+{% for stock in results %}
+    <li style="padding: 10px; border-bottom: 1px solid #eee;">
+        <button hx-get="/stock_query/{{ stock.id }}"
+                hx-target="#stock-data-container"
+                style="all: unset; cursor: pointer; width: 100%; display: flex; justify-content: space-between;">
+            <span><strong>{{ stock.symbol }}</strong> - {{ stock.name }}</span>
+        </button>
+    </li>
+{% endfor %}
+{% else %}
+<li style="padding: 10px; color: #dc3545;">No stocks found matching your search.</li>
+{% endif %}

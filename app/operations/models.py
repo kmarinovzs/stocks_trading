@@ -11,5 +11,7 @@ class Transaction(Base):
     type = db.Column(db.String(5), nullable=False)
     amount = db.Column(db.Float, nullable=False)
 
-
-
+class Stock(Base):
+    symbol = db.Column(db.String(10))
+    name = db.Column(db.String(100))
+    status = db.Column(db.String(10))

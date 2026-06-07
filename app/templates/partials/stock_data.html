@@ -1,0 +1,16 @@
+<p><strong>Price:</strong> {{result["price"]}}</p>
+<p><strong>As of:</strong> {{result["latest_day"]}}</p>
+<p><strong>Change:</strong> {{result["change"]}}</p>
+
+<ul id="search-results" hx-swap-oob="true"></ul>
+
+<input id="search-input" 
+       hx-swap-oob="true" 
+       type="search" 
+       name="q" 
+       class="field-input" 
+       value="" 
+       placeholder="Search stocks by ticker"
+       hx-get="/search_tickers" 
+       hx-trigger="keyup" 
+       hx-target="#search-results">
