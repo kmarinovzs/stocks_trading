@@ -8,7 +8,7 @@ class RegisterForm(FlaskForm):
                         [('beginner', 'Beginner - $10 000'), ('intermediate', 'Intermediate - $50 000'), ('advanced', 'Advanced - $100 000')])
     email = EmailField('Email', validators=[Email()])
     username = StringField('Username', validators = [DataRequired(), Length(min=5, max=30)])
-    hash = PasswordField('Password', validators = [DataRequired(), Length(min=10, max=64)])
+    password = PasswordField('Password', validators = [DataRequired(), Length(min=10, max=64)])
     confirmation = PasswordField('Confirm your password', validators = 
                                  [DataRequired(), EqualTo('password', message='Passwords do not match')])
     

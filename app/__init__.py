@@ -2,7 +2,7 @@ import os
 from flask import Flask
 from extensions import db, login_manager, mail
 from .blueprint import main_bp
-
+from app.filters import init_filters
 from config import ProductionConfig, TestingConfig, DevelopmentConfig, load_dotenv
 
 load_dotenv()
@@ -11,8 +11,11 @@ profiles = {'development': DevelopmentConfig,
             'testing': TestingConfig,
             'production': ProductionConfig}
 
+
 def create_app():
     app = Flask(__name__)
+
+    init_filters(app)
 
     profile = os.environ.get('APP_ENV', default='development')
     app.config.from_object(profiles[profile])

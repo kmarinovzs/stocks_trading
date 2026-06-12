@@ -18,6 +18,14 @@ Register
             {{ form.hidden_tag() }}
 
             <div class="field">
+                {{ form.level.label(class="field-label") }}
+                {{ form.level(class="field-input", placeholder="Enter your Email", autocomplete="new-email") }}
+                {% for error in form.level.errors %}
+                <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+
+            <div class="field">
                 {{ form.email.label(class="field-label") }}
                 {{ form.email(class="field-input", placeholder="Enter your Email", autocomplete="new-email") }}
                 {% for error in form.email.errors %}
@@ -34,9 +42,9 @@ Register
             </div>
 
             <div class="field">
-                {{ form.hash.label(class="field-label") }}
-                {{ form.hash(class="field-input", placeholder="Enter your password", autocomplete="off") }}
-                {% for error in form.hash.errors %}
+                {{ form.password.label(class="field-label") }}
+                {{ form.password(class="field-input", placeholder="Enter your password", autocomplete="off") }}
+                {% for error in form.password.errors %}
                 <div class="field-error">{{ error }}</div>
                 {% endfor %}
             </div>

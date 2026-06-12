@@ -5,21 +5,49 @@ Index
 {% endblock %}
 
 {% block main %}
-<div class="col d-flex flex-column align=items-center">
-    <div class="search-container">
-        <div class="form-wrapper">
+<div class="container text-center">
+    <div class="search-container mb-4 d-flex justify-content-center">
+        <div class="form-wrapper" style="max-width: 500px; width: 100%;">
             <form class="search-form">
                 <div class="field">
-                    <input id="search-input" type="search" name="q" placeholder="Search stocks by ticker" class="field-input"
-                        autocomplete="off" hx-get="/search_tickers" hx-trigger="keyup" hx-target="#search-results">
+                    <input id="search-input" type="search" name="q" placeholder="Search stocks by ticker"
+                        class="field-input w-100" autocomplete="off" hx-get="/search_tickers" hx-trigger="keyup"
+                        hx-target="#search-results">
                 </div>
-                <button type="submit" class="search-button">Search</button>
             </form>
-        </div>
-        <div class="search-results-wrapper">
-            <ul id="search-results" style="list-style: none; padding-left: 0"></ul>
+            <div class="search-results-wrapper">
+                <ul id="search-results" style="list-style: none; padding-left: 0"></ul>
+            </div>
         </div>
     </div>
-    <div id="stock-data-container" style="margin-top: 30px; text-align: center">hihihi</div>
+
+    <div id="stock-data-container" style="margin-top: 30px;"></div>
+
+    <div class="buy-container mb-4 d-flex justify-content-center">
+        <div class="form-wrapper" style="max-width: 500px; width: 100%;">
+            <form action="{{url_for('main.buy')}}" method="post" class="search-form d-flex gap-2">
+                <input type="text" name="ticker" placeholder="Ticker" autocomplete="off"
+                    class="field-input flex-grow-1">
+                <input type="number" name="shares" placeholder="Count" autocomplete="off" min="1" step="1"
+                    class="field-input" style="width: 100px">
+                <button type="submit" class="search-button">Buy</button>
+            </form>
+        </div>
+    </div>
+
+    <h5 class="mt-4">MOST ACTIVELY TRADED STOCKS</h5>
+    <hr>
+    <div class="row g-3 text-start"> {% for stock in most_active %}
+        <div class="col-12 col-md-6 col-lg-3">
+            <div class="card my-card text-grey border-secondary h-100">
+                <div class="card-body">
+                    <h5 class="card-title">{{ stock["ticker"] }}</h5>
+                    <p class="card-text">{{ stock["price"] | currency}} per Share</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
 </div>
 {% endblock %}

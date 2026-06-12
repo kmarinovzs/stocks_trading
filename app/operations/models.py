@@ -7,11 +7,14 @@ class Transaction(Base):
     __tablename__ = "transactions"
 
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    symbol = db.Column(db.String, nullable=False)
     date = db.Column(db.DateTime)
     type = db.Column(db.String(5), nullable=False)
     amount = db.Column(db.Float, nullable=False)
 
 class Stock(Base):
-    symbol = db.Column(db.String(10))
+    __tablename__ = "stocks"
+
+    symbol = db.Column(db.String(10), unique=True)
     name = db.Column(db.String(100))
     status = db.Column(db.String(10))
