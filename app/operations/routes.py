@@ -5,9 +5,9 @@ from extensions import db, mail
 from sqlalchemy import func
 import requests
 from requests_cache import CachedSession
-import datetime
-from datetime import timedelta
+from datetime import timedelta, datetime
 from .models import Stock, Transaction
+from app.auth.models import User
 import os
 from dotenv import load_dotenv
 from app.blueprint import main_bp
@@ -94,23 +94,53 @@ def stock_query(stock_id):
 @main_bp.route("/portfolio", methods=["GET", "POST"])
 @login_required
 def portfolio():
-    return render_template("portfolio.html")
+    holdings = (db.session.query(Transaction.symbol, func.sum(Transaction.count).label("total_count"))
+               .filter(Transaction.user_id==current_user.id).group_by(Transaction.symbol).having(func.sum(Transaction.count) > 0).all())
+    current_price = {}
+    total_value = {}
+    for row in holdings:
+        SYMBOL = row.symbol
+        url = f"https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol={SYMBOL}&apikey={API_KEY}"
+
+        response = requests.get(url)
+        data = response.json()
+        quote = data.get("Global Quote", {})
+        current_price[SYMBOL] = quote.get("05. price")
+        total_value[SYMBOL] = row.total_count * float(current_price[SYMBOL])
+
+    return render_template("portfolio.html", holdings=holdings, current_price=current_price, total_value=total_value)
 
 
 @main_bp.route("/buy", methods=["POST"])
 @login_required
 def buy():
-    ticker = request.form.get("ticker")
+    ticker = request.form.get("ticker").upper()
     shares = request.form.get("shares")
 
     if not ticker or not shares:
         flash("Symbol or shares count is not valid")
+        return redirect(url_for("main.index"))
     else:
-        transaction = Transaction(user_id=current_user.id, symbol=ticker, date=datetime.now(), type="buy", amount=shares)
+        SYMBOL = ticker
+        url = f"https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol={SYMBOL}&apikey={API_KEY}"
+
+        response = requests.get(url)
+        data = response.json()
+        quote = data.get("Global Quote", {})
+
+        price = quote.get("05. price")
+        total_cost = int(shares) * float(price)
+        available = User.query.filter_by(id=current_user.id).first().credit
+        if total_cost > available:
+            flash("The cost exceeds your current available deposit!")
+            return redirect(url_for("main.index"))
+        
+        transaction = Transaction(user_id=current_user.id, symbol=ticker, date=datetime.now(), type="buy", amount=total_cost, count=shares)
 
     try:
         db.session.add(transaction)
         db.session.commit()
+        return redirect(url_for("main.portfolio"))
     except Exception as e:
         print(f"Error: {e}")
         db.session.rollback()

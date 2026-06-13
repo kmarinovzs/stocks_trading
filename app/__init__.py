@@ -4,6 +4,7 @@ from extensions import db, login_manager, mail
 from .blueprint import main_bp
 from app.filters import init_filters
 from config import ProductionConfig, TestingConfig, DevelopmentConfig, load_dotenv
+from flask_migrate import Migrate
 
 load_dotenv()
 
@@ -14,7 +15,7 @@ profiles = {'development': DevelopmentConfig,
 
 def create_app():
     app = Flask(__name__)
-
+    migrate = Migrate(app, db)
     init_filters(app)
 
     profile = os.environ.get('APP_ENV', default='development')
@@ -23,6 +24,7 @@ def create_app():
     login_manager.init_app(app)
     db.init_app(app)
     mail.init_app(app)
+    migrate.init_app(app, db)
     
     from app.auth import routes
     from app.operations import routes

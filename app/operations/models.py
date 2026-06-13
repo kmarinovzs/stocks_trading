@@ -11,6 +11,7 @@ class Transaction(Base):
     date = db.Column(db.DateTime)
     type = db.Column(db.String(5), nullable=False)
     amount = db.Column(db.Float, nullable=False)
+    count = db.Column(db.Integer, nullable=False)
 
 class Stock(Base):
     __tablename__ = "stocks"

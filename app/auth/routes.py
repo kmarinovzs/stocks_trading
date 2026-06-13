@@ -23,18 +23,12 @@ def login():
 @main_bp.route("/register", methods=["GET", "POST"])
 def register():
     form = RegisterForm()
+    dict_values = {"begginer": 10000, "intermediate": 50000, "advanced": 100000}
     if not form.validate_on_submit():
         print(form.errors)
     else:
         user = User(username=form.username.data, email=form.email.data, hash=generate_password_hash(form.password.data))
-        dict_values = {}
-        for level in form.level.choices:
-            if level == "beginner":
-                dict_values[level] = 10000
-            elif level == "intermediate":
-                dict_values[level] = 50000
-            else:
-                dict_values[level] = 100000
+        
         user.credit = dict_values[form.level.data]
         
         try:
