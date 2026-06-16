@@ -1,7 +1,6 @@
-from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from extensions import db, login_manager
-from app.base.base import Base
+from app.basemodel.basemodel import Base
 
 
 @login_manager.user_loader

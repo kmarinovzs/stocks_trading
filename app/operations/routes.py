@@ -1,8 +1,7 @@
 from flask import render_template, request, redirect, flash, url_for
-from werkzeug.security import generate_password_hash, check_password_hash
 from flask_login import current_user, login_required
-from extensions import db, mail
-from sqlalchemy import func
+from extensions import db, yf
+from sqlalchemy import func, or_
 import requests
 from requests_cache import CachedSession
 from datetime import timedelta, datetime
@@ -22,10 +21,8 @@ av_session = CachedSession(
 )
     
 
-@main_bp.route("/", methods=["GET", "POST"])
+@main_bp.route("/", methods=["GET"])
 def index():
-    if request.method == "POST":
-        pass
     
     url = f"https://www.alphavantage.co/query?function=TOP_GAINERS_LOSERS&apikey={API_KEY}"
     response = av_session.get(url)
@@ -57,7 +54,7 @@ def search_tickers():
     
     search_term = f"%{q}%"
 
-    results = Stock.query.filter(Stock.name.ilike(search_term)).limit(10).all()
+    results = Stock.query.filter(or_(Stock.name.ilike(search_term), Stock.symbol.ilike(search_term))).limit(10).all()
 
     return render_template("partials/search_results.html", results=results)
 
@@ -78,6 +75,7 @@ def stock_query(stock_id):
         quote = data.get("Global Quote", {})
 
         if quote:
+            result["symbol"] = quote.get("01. symbol")
             result["price"] = quote.get("05. price")
             result["latest_day"] = quote.get("07. latest trading day")
             result["change"] = quote.get("10. change percent")
@@ -98,17 +96,19 @@ def portfolio():
                .filter(Transaction.user_id==current_user.id).group_by(Transaction.symbol).having(func.sum(Transaction.count) > 0).all())
     current_price = {}
     total_value = {}
+    total_holdings = 0
     for row in holdings:
         SYMBOL = row.symbol
-        url = f"https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol={SYMBOL}&apikey={API_KEY}"
+        ticker = yf.Ticker(SYMBOL)
+        price = ticker.fast_info["last_price"]
 
-        response = requests.get(url)
-        data = response.json()
-        quote = data.get("Global Quote", {})
-        current_price[SYMBOL] = quote.get("05. price")
-        total_value[SYMBOL] = row.total_count * float(current_price[SYMBOL])
-
-    return render_template("portfolio.html", holdings=holdings, current_price=current_price, total_value=total_value)
+        current_price[SYMBOL] = price
+        total_value[SYMBOL] = row.total_count * float(price)
+        total_holdings += total_value[SYMBOL]
+    user = current_user
+    for trans in user.transactions:
+        print(trans.symbol, trans.date)
+    return render_template("portfolio.html", holdings=holdings, current_price=current_price, total_value=total_value, user=user, total_holdings=total_holdings)
 
 
 @main_bp.route("/buy", methods=["POST"])
@@ -136,6 +136,8 @@ def buy():
             return redirect(url_for("main.index"))
         
         transaction = Transaction(user_id=current_user.id, symbol=ticker, date=datetime.now(), type="buy", amount=total_cost, count=shares)
+        user = User.query.filter_by(id=current_user.id).first()
+        user.credit -= total_cost
 
     try:
         db.session.add(transaction)
@@ -145,3 +147,28 @@ def buy():
         print(f"Error: {e}")
         db.session.rollback()
         return redirect(url_for("main.index"))
+    
+
+@main_bp.route("/sell", methods=["POST"])
+@login_required
+def sell():
+    symbol = request.form.get("symbol")
+    total_count = int(request.form.get("total_count"))
+
+    ticker = yf.Ticker(symbol)
+    price = ticker.fast_info["last_price"]
+    total_cost = total_count * float(price)
+
+    transaction = Transaction(user_id=current_user.id, symbol=symbol, date=datetime.now(), type="sell", amount=total_cost, count=total_count * -1)
+
+    user = User.query.filter_by(id=current_user.id).first()
+    user.credit += total_cost
+
+    try:
+        db.session.add(transaction)
+        db.session.commit()
+        return redirect(url_for("main.portfolio"))
+    except Exception as e:
+        db.session.rollback()
+        flash("Sell operation was not possible.")
+        return redirect(url_for("main.porfolio"))

@@ -1,4 +1,4 @@
-from wtforms import StringField, TextAreaField, SubmitField, SearchField, PasswordField, SelectField, EmailField, BooleanField
+from wtforms import StringField, SubmitField, PasswordField, SelectField, EmailField, BooleanField
 from flask_wtf import FlaskForm, RecaptchaField
 from wtforms.validators import Email, DataRequired, Length, EqualTo, Regexp
 

@@ -1,9 +1,9 @@
-from flask import Blueprint, render_template, redirect, url_for, flash, request
+from flask import Blueprint, render_template, redirect, url_for, flash
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.auth.models import User
-from flask_login import login_user, logout_user, login_required, current_user
+from flask_login import login_user, logout_user, login_required
 from app.auth.forms import LoginForm, RegisterForm
-from extensions import db, mail, login_manager
+from extensions import db
 
 from app.blueprint import main_bp
 
@@ -15,8 +15,11 @@ def login():
         if user is None:
             flash("Invalid username or password")
             return redirect(url_for("main.login"))
-        login_user(user, remember=form.remember_me.data)
-        return redirect(url_for("main.index"))
+        if check_password_hash(user.hash, form.password.data):
+            login_user(user, remember=form.remember_me.data)
+            return redirect(url_for("main.index"))
+        else:
+            return redirect(url_for("main.login"))
         
     return render_template("login.html", form=form)
 

@@ -1,7 +1,5 @@
-from flask_sqlalchemy import SQLAlchemy
-from flask_login import UserMixin
 from extensions import db
-from app.base.base import Base
+from app.basemodel.basemodel import Base
 
 class Transaction(Base):
     __tablename__ = "transactions"
