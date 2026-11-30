@@ -10,6 +10,8 @@ from app.auth.models import User
 import os
 from dotenv import load_dotenv
 from app.blueprint import main_bp
+from decimal import Decimal
+from sqlalchemy.dialects.postgresql import UUID
 
 load_dotenv()
 
@@ -134,10 +136,13 @@ def buy():
         if total_cost > available:
             flash("The cost exceeds your current available deposit!")
             return redirect(url_for("main.index"))
+
+        user_id = current_user.id
         
-        transaction = Transaction(user_id=current_user.id, symbol=ticker, date=datetime.now(), type="buy", amount=total_cost, count=shares)
-        user = User.query.filter_by(id=current_user.id).first()
-        user.credit -= total_cost
+
+        transaction = Transaction(user_id=user_id, symbol=ticker, date=datetime.now(), transaction_type="buy", amount=total_cost, count=shares)
+        user = User.query.filter_by(id=user_id).first()
+        user.credit -= Decimal(str(total_cost))
 
     try:
         db.session.add(transaction)
@@ -159,10 +164,10 @@ def sell():
     price = ticker.fast_info["last_price"]
     total_cost = total_count * float(price)
 
-    transaction = Transaction(user_id=current_user.id, symbol=symbol, date=datetime.now(), type="sell", amount=total_cost, count=total_count * -1)
+    transaction = Transaction(user_id=current_user.id, symbol=symbol, date=datetime.now(), transaction_type="sell", amount=total_cost, count=total_count * -1)
 
     user = User.query.filter_by(id=current_user.id).first()
-    user.credit += total_cost
+    user.credit += Decimal(str(total_cost))
 
     try:
         db.session.add(transaction)

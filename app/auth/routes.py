@@ -15,7 +15,7 @@ def login():
         if user is None:
             flash("Invalid username or password")
             return redirect(url_for("main.login"))
-        if check_password_hash(user.hash, form.password.data):
+        if check_password_hash(user.password_hash, form.password.data):
             login_user(user, remember=form.remember_me.data)
             return redirect(url_for("main.index"))
         else:
@@ -26,18 +26,19 @@ def login():
 @main_bp.route("/register", methods=["GET", "POST"])
 def register():
     form = RegisterForm()
-    dict_values = {"begginer": 10000, "intermediate": 50000, "advanced": 100000}
+    dict_values = {"beginner": 10000, "intermediate": 50000, "advanced": 100000}
     if not form.validate_on_submit():
         print(form.errors)
     else:
-        user = User(username=form.username.data, email=form.email.data, hash=generate_password_hash(form.password.data))
+        user = User(username=form.username.data, email=form.email.data, password_hash=generate_password_hash(form.password.data))
         
         user.credit = dict_values[form.level.data]
         
         try:
             db.session.add(user)
             db.session.commit()
-            print(user.email)
+            flash("Registration successful")
+            return redirect(url_for("main.login"))
         except Exception as e:
             db.session.rollback()
             print(e)

@@ -6,5 +6,3 @@ from .seed_tickers import seed_tickers_from_csv
 @with_appcontext
 def seed_tickers_command():
     seed_tickers_from_csv()
-
-

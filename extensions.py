@@ -3,6 +3,7 @@ from flask_mailman import Mail
 from flask_login import LoginManager
 import yfinance as yf
 
+
 db = SQLAlchemy()
 mail = Mail()
 login_manager = LoginManager()
