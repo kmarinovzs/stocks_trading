@@ -2,7 +2,6 @@ from flask_login import UserMixin
 from sqlalchemy import CheckConstraint
 from extensions import db, login_manager
 from app.basemodel.basemodel import Base
-from uuid_extensions import uuid7
 
 
 @login_manager.user_loader

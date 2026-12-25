@@ -4,7 +4,6 @@ from app import create_app
 from extensions import db
 from app.auth.models import User
 from werkzeug.security import generate_password_hash
-import uuid
 
 @pytest.fixture(scope="session")
 def app():
