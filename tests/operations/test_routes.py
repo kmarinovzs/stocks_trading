@@ -14,7 +14,7 @@ def test_buy_route_get(client, app_db):
     }, follow_redirects=False)
 
     assert response.status_code == 302
-    assert response.headers["Location"] == "/portfolio"
+    assert response.headers["Location"] == "/"
     
 
 def test_negative_credit_cancel(client, app_db):
@@ -27,9 +27,10 @@ def test_negative_credit_cancel(client, app_db):
     user.credit -= 100000
     app_db.session.commit()
 
-    response = client.post("/buy", data ={
-        "ticker": "TSLA",
-        "shares": "100"
-    }, follow_redirects=False)
+    response = client.post("/buy", data={
+    "ticker": "TSLA",
+    "shares": "100"
+    }, follow_redirects=True)
 
+    assert response.status_code == 200
     assert b"The cost exceeds your current available deposit!" in response.data

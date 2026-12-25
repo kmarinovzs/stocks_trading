@@ -3,6 +3,17 @@
 <p><strong>As of:</strong> {{result["latest_day"]}}</p>
 <p><strong>Change:</strong> {{result["change"]}}</p>
 
+{% if result.get("change_chart") %}
+    <div class="stock-chart-container d-flex justify-content-center mt-2 mb-3">
+        <img
+            src="{{ result['change_chart'] }}"
+            alt="Stock percentage change chart"
+            class="img-fluid"
+            style="width: 100%; max-width: 460px; height: auto;"
+        >
+    </div>
+{% endif %}
+
 <ul id="search-results" hx-swap-oob="true"></ul>
 
 <input id="search-input" 

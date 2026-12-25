@@ -3,11 +3,11 @@ from sqlalchemy.exc import IntegrityError
 from app.auth.models import User
 
 def test_email_unique(app_db):
-    user1 = User(email="duplicate@email.com", username="user1", hash="hashed_password", credit=50000)
+    user1 = User(email="duplicate@email.com", username="user1", password_hash="hashed_password", credit=50000)
     app_db.session.add(user1)
     app_db.session.commit()
 
-    user2 = User(email="duplicate@email.com", username="user2", hash="hashed_password", credit=10000)
+    user2 = User(email="duplicate@email.com", username="user2", password_hash="hashed_password", credit=10000)
 
     app_db.session.add(user2)
 
@@ -16,11 +16,11 @@ def test_email_unique(app_db):
 
 
 def test_username_unique(app_db):
-    user1 = User(email="example1@email.com", username="user1", hash="hashed_password", credit=50000)
+    user1 = User(email="example1@email.com", username="user1", password_hash="hashed_password", credit=50000)
     app_db.session.add(user1)
     app_db.session.commit()
 
-    user2 = User(email="example2@email.com", username="user1", hash="hashed_password", credit=10000)
+    user2 = User(email="example2@email.com", username="user1", password_hash="hashed_password", credit=10000)
 
     app_db.session.add(user2)
 
@@ -29,7 +29,7 @@ def test_username_unique(app_db):
 
 
 def test_hash_nullable(app_db):
-    user = User(email="demo@example.com", username="user1", hash=None, credit=10000)
+    user = User(email="demo@example.com", username="user1", password_hash=None, credit=10000)
 
     app_db.session.add(user)
 
